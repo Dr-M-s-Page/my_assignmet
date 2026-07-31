@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> LAB – Trace Data Through the OSI Stack</title>
+<style>
+:root {
+--primary:#0047AB;
+--primary-light:#e0e8f5;
+--secondary:#00a86b;
+--secondary-light:#e6f6f0;
+--warning:#e67e22;
+--warning-light:#fdf2e9;
+--danger:#c0392b;
+--danger-light:#fdecea;
+--neutral-gray:#718096;
+--neutral-light:#f7fafc;
+--bg-body:#f0f4fa;
+--bg-card:#ffffff;
+--text-main:#2d3748;
+--text-muted:#4a5568;
+--border-color:#cbd5e0;
+--font-sans:Arial,Helvetica,sans-serif;
+--font-serif:Georgia,Times,serif;
+}
+
+.dark-theme{
+--primary:#3b82f6;
+--primary-light:#1e293b;
+--secondary:#10b981;
+--secondary-light:#064e3b;
+--warning:#f59e0b;
+--danger:#f87171;
+--neutral-gray:#a0aec0;
+--neutral-light:#2d3748;
+--bg-body:#0f172a;
+--bg-card:#1e293b;
+--text-main:#f1f5f9;
+--text-muted:#cbd5e0;
+--border-color:#475569;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:var(--font-sans);
+background:var(--bg-body);
+color:var(--text-main);
+line-height:1.5;
+}
+
+header{
+background:linear-gradient(135deg,var(--primary),#225dd8);
+color:white;
+padding:24px;
+}
+
+.hero-row{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.badge{
+display:inline-block;
+background:rgba(255,255,255,.16);
+padding:6px 12px;
+border-radius:999px;
+font-size:.85rem;
+font-weight:bold;
+margin-bottom:8px;
+}
+
+.subtitle{
+font-family:var(--font-serif);
+font-style:italic;
+opacity:.95;
+}
+
+.stats{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.stat{
+background:rgba(255,255,255,.12);
+padding:8px 12px;
+border-radius:10px;
+font-size:.9rem;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:var(--bg-card);
+border:1px solid var(--border-color);
+border-radius:16px;
+padding:20px;
+margin-bottom:20px;
+}
+
+h1,h2,h3{
+margin-top:0;
+}
+
+.mission-steps li{
+margin-bottom:8px;
+}
+
+.controls{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+button{
+cursor:pointer;
+border:none;
+border-radius:10px;
+padding:10px 14px;
+font-weight:600;
+}
+
+.primary{
+background:var(--primary);
+color:white;
+}
+
+.secondary{
+background:var(--secondary);
+color:white;
+}
+
+.neutral{
+background:var(--neutral-light);
+color:var(--text-main);
+border:1px solid var(--border-color);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+gap:12px;
+}
+
+.tile{
+border:1px solid var(--border-color);
+background:var(--bg-card);
+padding:14px;
+border-radius:12px;
+}
+
+.tile.completed{
+border:2px solid var(--secondary);
+}
+
+.progress{
+display:flex;
+justify-content:center;
+gap:10px;
+margin:10px 0 20px;
+flex-wrap:wrap;
+}
+
+.dot{
+width:38px;
+height:38px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+border:2px solid var(--border-color);
+font-weight:bold;
+background:var(--bg-card);
+}
+
+.dot.active{
+background:var(--primary);
+color:white;
+border-color:var(--primary);
+}
+
+.dot.done{
+background:var(--secondary);
+color:white;
+border-color:var(--secondary);
+}
+
+.meters{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+margin-bottom:20px;
+}
+
+.meter-card{
+background:var(--bg-card);
+border:1px solid var(--border-color);
+padding:14px;
+border-radius:12px;
+}
+
+.bar{
+height:22px;
+background:var(--neutral-light);
+border-radius:999px;
+overflow:hidden;
+margin-top:6px;
+border:1px solid var(--border-color);
+}
+
+.fill{
+height:100%;
+transition:width .6s ease;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:.8rem;
+font-weight:bold;
+color:white;
+}
+
+.securityFill{
+background:var(--secondary);
+}
+
+.opsFill{
+background:var(--primary);
+}
+
+.option{
+display:block;
+padding:12px;
+margin-bottom:10px;
+border:1px solid var(--border-color);
+border-radius:10px;
+}
+
+textarea{
+width:100%;
+min-height:90px;
+border-radius:10px;
+border:1px solid var(--border-color);
+padding:10px;
+background:var(--bg-card);
+color:var(--text-main);
+}
+
+select{
+padding:10px;
+border-radius:8px;
+border:1px solid var(--border-color);
+background:var(--bg-card);
+color:var(--text-main);
+}
+
+.feedback{
+border-left:5px solid var(--primary);
+padding:12px;
+margin-top:15px;
+background:var(--primary-light);
+border-radius:8px;
+}
+
+.correct{
+border-left-color:var(--secondary);
+}
+
+.incorrect{
+border-left-color:var(--danger);
+}
+
+.hint{
+display:none;
+margin-top:12px;
+padding:12px;
+background:var(--warning-light);
+border-radius:10px;
+}
+
+.takeaway{
+background:var(--secondary-light);
+padding:14px;
+margin-top:12px;
+border-radius:10px;
+}
+
+.hidden{
+display:none;
+}
+
+.scoreTier{
+font-size:1.3rem;
+font-weight:bold;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid var(--border-color);
+padding:10px;
+text-align:left;
+}
+
+.themeToggle{
+background:white;
+color:#111827;
+}
+
+footer{
+margin-top:25px;
+}
+
+@media(max-width:768px){
+.meters{
+grid-template-columns:1fr;
+}
+}
+
+@media print{
+button,
+.themeToggle{
+display:none !important;
+}
+body{
+background:white;
+}
+.card{
+break-inside:avoid;
+}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="hero-row">
+<div>
+<div class="badge">Communication &amp; Network Security</div>
+<h1>Trace Data Through the Stack</h1>
+<div class="subtitle">Managerial Decision Campaign: OSI &amp; TCP/IP Data Flow Analysis</div>
+</div>
+
+<div class="stats">
+<div class="stat">🎯 Bloom: Analyze</div>
+<div class="stat">🏪 Retail / E-Commerce</div>
+<div class="stat">🧩 5 Scenarios</div>
+<div class="stat">⏱ ~15–20 Minutes</div>
+<button class="themeToggle" onclick="toggleTheme()">🌙 Theme</button>
+</div>
+</div>
+</header>
+
+<div class="container">
+
+<section class="card">
+<h2>Your Mission</h2>
+<p><strong>Learning Objective:</strong> By the end you will be able to analyze how data flows through OSI and TCP/IP layers and select the best managerial response when communication or network-security decisions depend on understanding the stack.</p>
+
+
+<section class="card">
+<h2>Campaign Hub</h2>
+
+<div class="controls">
+<button class="primary" onclick="startCampaign()">▶ Start Full Campaign</button>
+<button class="neutral" onclick="resetActivity()">↺ Reset Activity</button>
+</div>
+
+<br>
+
+<div class="grid" id="hubGrid"></div>
+</section>
+
+<section class="meters">
+<div class="meter-card">
+<strong>🛡 Security Effectiveness</strong>
+<div class="bar" role="progressbar" aria-label="Security Effectiveness">
+<div class="fill securityFill" id="securityBar">50%</div>
+</div>
+</div>
+
+<div class="meter-card">
+<strong>⚙ Operational Health</strong>
+<div class="bar" role="progressbar" aria-label="Operational Health">
+<div class="fill opsFill" id="opsBar">50%</div>
+</div>
+</div>
+</section>
+
+<section id="activitySection" class="card hidden">
+<div class="progress" id="progressDots"></div>
+
+<h2 id="roundTitle"></h2>
+
+<div id="scenarioBox"></div>
+
+<div>
+<label for="confidence"><strong>Confidence Rating (required before feedback)</strong></label><br>
+<select id="confidence">
+<option value="">Choose...</option>
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
+</div>
+
+<br>
+
+<div>
+<label for="reasoning"><strong>Your reasoning</strong></label>
+<textarea id="reasoning" placeholder="Briefly explain why you think your choice is best..."></textarea>
+</div>
+
+<br>
+
+<div id="optionsArea"></div>
+
+<div class="controls">
+<button class="neutral" onclick="showHint()">💡 Reveal Hint</button>
+<button class="primary" onclick="submitAnswer()">Submit Decision</button>
+</div>
+
+<div class="hint" id="hintBox"></div>
+
+<div id="feedbackBox"></div>
+</section>
+
+<section id="scorecardSection" class="card hidden">
+<h2>Campaign Scorecard</h2>
+
+<div id="finalSummary"></div>
+
+<h3>Per-Item Breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>Result</th>
+<th>Score</th>
+<th>Study If Weak</th>
+</tr>
+</thead>
+<tbody id="scoreTable"></tbody>
+</table>
+
+<h3>Reflection</h3>
+<p>What would you do differently next time? Which trade-off between security and operational health surprised you most?</p>
+<textarea placeholder="Record your reflection here..."></textarea>
+
+<br><br>
+
+<div class="controls">
+<button class="primary" onclick="startCampaign()">🔁 Replay Campaign</button>
+<button class="neutral" onclick="resetActivity()">♻ Full Reset</button>
+</div>
+
+</section>
+
+</div>
+
+<script>
+const rounds = [
+{
+title:"Round 1 – Worked Example: Customer Checkout Traffic",
+scenario:"Holiday shopping traffic spikes. A manager asks how payment data travels from a shopper's browser to the web application. Which explanation best supports understanding and troubleshooting communication through the stack?",
+hint:"Think layer-by-layer. managers focus on understanding where problems occur and what function each layer provides.",
+best:1,
+security:8,
+ops:6,
+takeaway:"Managers should understand which communication functions belong to which layer. Troubleshooting begins by identifying where in the stack a failure occurs.",
+study:"OSI layer responsibilities",
+options:[
+{
+text:"Focus entirely on encryption because all communication problems occur at one layer.",
+why:"Exam trap: encryption is important but does not explain how data traverses multiple layers."
+},
+{
+text:"Describe encapsulation: application data is packaged through transport, network, and lower layers before transmission, then de-encapsulated by the receiver.",
+why:"BEST. Demonstrates accurate OSI/TCP-IP flow and supports analysis of where issues occur."
+},
+{
+text:"Assume routers process every application request directly.",
+why:"Misconception: routers primarily operate at the network layer."
+},
+{
+text:"Treat TCP/IP as a single layer so detailed stack analysis is unnecessary.",
+why:"Misconception: managers need enough layer awareness to assess risk and operations."
+}
+],
+worked:true
+},
+{
+title:"Round 2 – TLS Complaint Investigation",
+scenario:"Customers report secure sessions occasionally fail immediately after login. Engineering suspects the issue occurs before application processing begins. Which managerial action best traces the data flow?",
+hint:"Identify where session establishment happens before focusing on application code.",
+best:2,
+security:6,
+ops:5,
+takeaway:"Investigate layer responsibilities before launching broad remediation efforts.",
+study:"Transport and application interactions",
+options:[
+{text:"Replace all firewalls because secure sessions use encryption."},
+{text:"Review handshake and session-establishment behavior before investigating application functions."},
+{text:"Require password resets for all users immediately."},
+{text:"Blame routing because every connectivity issue originates at the network layer."}
+],
+rationales:[
+"Trap: encryption alone does not indicate firewall failure.",
+"BEST. Session establishment should be evaluated before assuming the issue is in application logic.",
+"Trap: identity actions do not address network communication flow.",
+"Trap: not all issues originate in routing."
+]
+},
+{
+title:"Round 3 – Slow Mobile Orders",
+scenario:"Mobile users experience delays when placing orders. Monitoring shows packets arrive successfully, but sessions frequently retransmit data. What is the BEST managerial conclusion?",
+hint:"Successful delivery plus retransmissions often points to reliability mechanisms.",
+best:1,
+security:5,
+ops:8,
+takeaway:"Understanding transport-layer reliability helps managers evaluate performance and business impact.",
+study:"TCP reliability concepts",
+options:[
+{text:"Investigate transport-layer reliability behavior and retransmissions."},
+{text:"Replace DNS because all delays start with name resolution."},
+{text:"Assume the application layer is the only location worth reviewing."},
+{text:"Disable monitoring to reduce overhead."}
+],
+rationales:[
+"BEST. Retransmissions point to transport-layer performance analysis.",
+"Trap: DNS can affect access, but evidence points elsewhere.",
+"Trap: jumps to conclusions without stack analysis.",
+"Trap: visibility reduction harms management decisions."
+]
+},
+{
+title:"Round 4 – Segmentation Project",
+scenario:"The retailer plans to isolate payment-processing systems from general corporate traffic. Executives want a decision aligned with data-flow analysis principles.",
+hint:"Think about controlling communication paths between network segments.",
+best:2,
+security:10,
+ops:-1,
+takeaway:"Managers use network-layer segmentation to reduce exposure and improve control of communication flows.",
+study:"Network segmentation and risk reduction",
+options:[
+{text:"Rely only on employee awareness training."},
+{text:"Use network segmentation to control traffic paths and reduce unnecessary communication."},
+{text:"Encrypt all files and ignore network design."},
+{text:"Focus only on endpoint malware tools."}
+],
+rationales:[
+"Useful but insufficient alone.",
+"BEST. Segmentation reduces attack surface while controlling flow between systems.",
+"Trap: encryption is not a substitute for architecture.",
+"Trap: endpoint controls alone do not manage network communication."
+]
+},
+{
+title:"Round 5 – Hardest: Multi-Layer Outage Analysis",
+scenario:"A new payment service launches. Customers can resolve the system name, packets reach the destination network, but transactions fail before business logic executes. Multiple teams want to act immediately. What is the BEST managerial response?",
+hint:"Use evidence to narrow the failure domain between application processing and basic connectivity.",
+best:3,
+security:8,
+ops:8,
+takeaway:"managers avoid assumptions and isolate the failing layer before directing resources.",
+study:"Cross-layer troubleshooting",
+options:[
+{text:"Assume DNS is broken because customers cannot complete purchases."},
+{text:"Replace routers immediately to restore confidence."},
+{text:"Redeploy the application with no additional investigation."},
+{text:"Coordinate a structured review of transport and session-establishment processes before changing infrastructure."}
+],
+rationales:[
+"Evidence already shows name resolution works.",
+"Evidence does not justify router replacement.",
+"Changing software without diagnosis increases risk.",
+"BEST. Follows evidence-based, layer-focused analysis."
+]
+}
+];
+
+let current=0;
+let score=0;
+let security=50;
+let ops=50;
+let attempts=0;
+let results=new Array(rounds.length).fill(null);
+
+function toggleTheme(){
+document.body.classList.toggle('dark-theme');
+}
+
+function renderHub(){
+const hub=document.getElementById('hubGrid');
+hub.innerHTML='';
+rounds.forEach((r,i)=>{
+const res=results[i];
+hub.innerHTML+=`
+<div class="tile ${res?'completed':''}">
+<strong>${i+1}. ${r.title}</strong><br><br>
+${res?'✅ Completed':'⬜ Not Started'}<br>
+Score: ${res?res.score:0}<br><br>
+<button class="neutral" onclick="loadRound(${i})">Open</button>
+</div>`;
+});
+}
+
+function updateMeters(){
+security=Math.max(0,Math.min(100,security));
+ops=Math.max(0,Math.min(100,ops));
+
+document.getElementById('securityBar').style.width=security+'%';
+document.getElementById('securityBar').textContent=security+'%';
+
+document.getElementById('opsBar').style.width=ops+'%';
+document.getElementById('opsBar').textContent=ops+'%';
+}
+
+function drawProgress(){
+const box=document.getElementById('progressDots');
+box.innerHTML='';
+rounds.forEach((r,i)=>{
+let cls='dot';
+if(i===current) cls+=' active';
+if(results[i]) cls+=' done';
+box.innerHTML+=`<div class="${cls}">${i+1}</div>`;
+});
+}
+
+function loadRound(index){
+current=index;
+attempts=0;
+
+document.getElementById('activitySection').classList.remove('hidden');
+document.getElementById('feedbackBox').innerHTML='';
+document.getElementById('hintBox').style.display='none';
+document.getElementById('reasoning').value='';
+document.getElementById('confidence').value='';
+
+drawProgress();
+
+const r=rounds[index];
+
+document.getElementById('roundTitle').innerHTML=r.title;
+
+let intro='';
+if(r.worked){
+intro='<div class="feedback">📘 Worked Example: Follow the expert reasoning model. OSI/TCP-IP analysis focuses on where data is encapsulated, transmitted, and de-encapsulated.</div>';
+}
+
+document.getElementById('scenarioBox').innerHTML=`${intro}<p>${r.scenario}</p>`;
+
+const area=document.getElementById('optionsArea');
+area.innerHTML='';
+
+r.options.forEach((o,i)=>{
+area.innerHTML+=`
+<label class="option">
+<input type="radio" name="answer" value="${i}">
+ ${o.text}
+</label>`;
+});
+}
+
+function showHint(){
+const r=rounds[current];
+const h=document.getElementById('hintBox');
+h.style.display='block';
+h.innerHTML=r.hint;
+}
+
+function submitAnswer(){
+const answer=document.querySelector('input[name="answer"]:checked');
+const reasoning=document.getElementById('reasoning').value.trim();
+const confidence=document.getElementById('confidence').value;
+
+if(!answer||!reasoning||!confidence){
+alert("Select an answer, provide reasoning, and rate confidence.");
+return;
+}
+
+const chosen=parseInt(answer.value);
+const r=rounds[current];
+
+if(chosen===r.best){
+let earned=(attempts===0)?20:10;
+score+=earned;
+
+security+=r.security;
+ops+=r.ops;
+
+results[current]={
+score:earned,
+result:'Correct'
+};
+
+updateMeters();
+
+showFeedback(true,chosen);
+
+} else {
+
+if(attempts===0){
+attempts++;
+showHint();
+showRetryMessage();
+return;
+}
+
+results[current]={
+score:0,
+result:'Needs Review'
+};
+
+showFeedback(false,chosen);
+}
+
+renderHub();
+}
+
+function showRetryMessage(){
+document.getElementById('feedbackBox').innerHTML=
+`<div class="feedback incorrect">
+<strong>First attempt incorrect.</strong><br>
+Review the hint and try once more.
+</div>`;
+}
+
+function showFeedback(correct,chosen){
+const r=rounds[current];
+
+let html=`<div class="feedback ${correct?'correct':'incorrect'}">`;
+
+html+= correct ?
+"<strong>✅ Correct.</strong><br>" :
+"<strong>❌ Not the BEST choice.</strong><br>";
+
+if(r.worked){
+html+="<br><strong>Expert Reasoning:</strong><ol><li>Identify where data originates.</li><li>Trace encapsulation through layers.</li><li>Determine device responsibilities.</li><li>Select the explanation that supports troubleshooting.</li></ol>";
+}
+
+html+="<br><strong>Why the BEST answer is best:</strong><br>";
+
+if(r.worked){
+html+=r.options[r.best].why;
+}else{
+html+=r.rationales[r.best];
+}
+
+html+="<hr><strong>Option Review</strong><ul>";
+
+r.options.forEach((o,i)=>{
+let txt='';
+if(r.worked){
+txt=o.why;
+}else{
+txt=r.rationales[i];
+}
+
+html+=`<li>${i===r.best?'✅':'❌'} ${txt}</li>`;
+});
+
+html+="</ul>";
+
+html+=`<div class="takeaway"><strong>Manager's Takeaway:</strong> ${r.takeaway}</div>`;
+html+="</div>";
+
+document.getElementById('feedbackBox').innerHTML=html;
+
+setTimeout(()=>{
+if(current<rounds.length-1){
+const nxt=document.createElement('button');
+nxt.className='primary';
+nxt.textContent='Next Round';
+nxt.onclick=()=>loadRound(current+1);
+document.getElementById('feedbackBox').appendChild(nxt);
+}else{
+showScorecard();
+}
+},50);
+}
+
+function showScorecard(){
+document.getElementById('scorecardSection').classList.remove('hidden');
+
+let percent=Math.round((score/100)*100);
+
+let tier="📚 Needs Review";
+if(percent>=90) tier="🏆 CISO-Level";
+else if(percent>=75) tier="🥇 Strong Analyst";
+else if(percent>=60) tier="✅ Developing Competence";
+
+document.getElementById('finalSummary').innerHTML=
+`<p><strong>Total Score:</strong> ${score}/100</p>
+<p><strong>Percentage:</strong> ${percent}%</p>
+<p class="scoreTier">${tier}</p>
+<p>Final Security Effectiveness: ${security}% | Operational Health: ${ops}%</p>`;
+
+const table=document.getElementById('scoreTable');
+table.innerHTML='';
+
+rounds.forEach((r,i)=>{
+const res=results[i]||{result:'Not Attempted',score:0};
+table.innerHTML+=`
+<tr>
+<td>${i+1}</td>
+<td>${res.result}</td>
+<td>${res.score}</td>
+<td>${r.study}</td>
+</tr>`;
+});
+}
+
+function startCampaign(){
+loadRound(0);
+}
+
+function resetActivity(){
+current=0;
+score=0;
+security=50;
+ops=50;
+attempts=0;
+results=new Array(rounds.length).fill(null);
+
+updateMeters();
+renderHub();
+
+document.getElementById('activitySection').classList.add('hidden');
+document.getElementById('scorecardSection').classList.add('hidden');
+}
+
+updateMeters();
+renderHub();
+</script>
+
+</body>
+</html>
